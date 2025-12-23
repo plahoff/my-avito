@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моё Авито — Мини-версия</title>
+    <style>
+        /* СТИЛИ: Дизайн сайта */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f6f6f6; margin: 0; padding: 0; }
+        header { background-color: #ffffff; padding: 15px 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 1000px; margin: 20px auto; padding: 0 20px; }
+        
+        /* Форма добавления */
+        .add-form { background: white; padding: 20px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .add-form h2 { margin-top: 0; }
+        .add-form input, .add-form textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        .add-form button { background-color: #0077ff; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; width: 100%; }
+        .add-form button:hover { background-color: #005ecb; }
+
+        /* Сетка объявлений */
+        .ads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+        .ad-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: 0.3s; position: relative; }
+        .ad-card:hover { transform: translateY(-5px); }
+        .ad-card img { width: 100%; height: 180px; object-fit: cover; background: #eee; }
+        .ad-content { padding: 15px; }
+        .ad-price { font-size: 20px; font-weight: bold; margin-bottom: 5px; }
+        .ad-title { color: #0077ff; font-size: 16px; margin-bottom: 10px; cursor: pointer; }
+        .ad-date { color: #888; font-size: 12px; }
+        .delete-btn { background: #ff4d4d; color: white; border: none; padding: 5px; cursor: pointer; border-radius: 4px; font-size: 10px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="font-size: 24px; font-weight: bold; color: #00aa5b;">Наше Авито</div>
+    <div id="user-info">Объявлений на сайте: <span id="count">0</span></div>
+</header>
+
+<div class="container">
+    <!-- Секция добавления товара -->
+    <div class="add-form">
+        <h2>Выставить товар на продажу</h2>
+        <input type="text" id="title" placeholder="Название товара (например: iPhone 13)">
+        <input type="number" id="price" placeholder="Цена (руб.)">
+        <input type="text" id="imgUrl" placeholder="Ссылка на фото (URL)">
+        <textarea id="desc" placeholder="Описание товара"></textarea>
+        <button onclick="addAd()">Опубликовать объявление</button>
+    </div>
+
+    <!-- Секция со списком товаров -->
+    <h2>Свежие объявления</h2>
+    <div class="ads-grid" id="adsGrid">
+        <!-- Сюда JavaScript будет добавлять карточки -->
+    </div>
+</div>
+
+<script>
+    /* ЛОГИКА: Чтобы сайт работал */
+
+    // 1. Создаем массив, где будут храниться наши данные (берем их из памяти браузера)
+    let ads = JSON.parse(localStorage.getItem('myAds')) || [];
+
+    // Функция для отрисовки всех объявлений на экране
+    function renderAds() {
+        const grid = document.getElementById('adsGrid');
+        const countSpan = document.getElementById('count');
+        grid.innerHTML = ''; // Очищаем список перед отрисовкой
+        countSpan.innerText = ads.length;
+
+        ads.forEach((ad, index) => {
+            grid.innerHTML += `
+                <div class="ad-card">
+                    <img src="${ad.image || 'https://via.placeholder.com/200'}" alt="фото">
+                    <div class="ad-content">
+                        <div class="ad-price">${Number(ad.price).toLocaleString()} ₽</div>
+                        <div class="ad-title">${ad.title}</div>
+                        <div class="ad-date">${ad.desc}</div>
+                        <button class="delete-btn" onclick="deleteAd(${index})">Удалить</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    // Функция добавления нового объявления
+    function addAd() {
+        const title = document.getElementById('title').value;
+        const price = document.getElementById('price').value;
+        const imgUrl = document.getElementById('imgUrl').value;
+        const desc = document.getElementById('desc').value;
+
+        if (title === '' || price === '') {
+            alert('Пожалуйста, введите название и цену!');
+            return;
+        }
+
+        const newAd = {
+            title: title,
+            price: price,
+            image: imgUrl,
+            desc: desc
+        };
+
+        ads.unshift(newAd); // Добавляем в начало массива
+        localStorage.setItem('myAds', JSON.stringify(ads)); // Сохраняем в память браузера
+        
+        // Очищаем поля формы
+        document.getElementById('title').value = '';
+        document.getElementById('price').value = '';
+        document.getElementById('imgUrl').value = '';
+        document.getElementById('desc').value = '';
+
+        renderAds(); // Перерисовываем список
+    }
+
+    // Функция удаления
+    function deleteAd(index) {
+        ads.splice(index, 1);
+        localStorage.setItem('myAds', JSON.stringify(ads));
+        renderAds();
+    }
+
+    // Запускаем отрисовку при открытии страницы
+    renderAds();
+</script>
+
+</body>
+</html>
